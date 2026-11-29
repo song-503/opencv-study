@@ -211,7 +211,7 @@ Windows의 텍스트 모드는 읽는 도중에 특정 바이트를 바꾼다.
 | 함수 | 인자 순서 | 템플릿 코드 |
 |---|---|---|
 | `uc_alloc`| (가로, 세로) | `(imgSize.width, imgSize.height)` |
-| `cv::Mat` | (행, 열) = (세로, 가로) | `(imgSize.height, imgSize.width)` |
+| `cv::Mat` | (세로, 가로) | `(imgSize.height, imgSize.width)` |
 
 행 = 세로(height), 열 = 가로(width)라서 순서가 반대가 된다.
 `at<uchar>(i, j)`도 같은 규칙이라 `i`가 행(y), `j`가 열(x)이다.
