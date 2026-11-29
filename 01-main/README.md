@@ -213,9 +213,6 @@ Windows의 텍스트 모드는 읽는 도중에 특정 바이트를 바꾼다.
 | `uc_alloc`| (가로, 세로) | `(imgSize.width, imgSize.height)` |
 | `cv::Mat` | (세로, 가로) | `(imgSize.height, imgSize.width)` |
 
-행 = 세로(height), 열 = 가로(width)라서 순서가 반대가 된다.
-`at<uchar>(i, j)`도 같은 규칙이라 `i`가 행(y), `j`가 열(x)이다.
-
 생성자 순서를 바꾸면 결과는 빌드 구성에 따라 다르다.
 
 | 구성 | 결과 |
