@@ -210,7 +210,7 @@ Windows의 텍스트 모드는 읽는 도중에 특정 바이트를 바꾼다.
 
 | 함수 | 인자 순서 | 템플릿 코드 |
 |---|---|---|
-| `uc_alloc` / `read_ucmatrix` | (가로, 세로) | `(imgSize.width, imgSize.height)` |
+| `uc_alloc`| (가로, 세로) | `(imgSize.width, imgSize.height)` |
 | `cv::Mat` | (행, 열) = (세로, 가로) | `(imgSize.height, imgSize.width)` |
 
 행 = 세로(height), 열 = 가로(width)라서 순서가 반대가 된다.
@@ -221,7 +221,7 @@ Windows의 텍스트 모드는 읽는 도중에 특정 바이트를 바꾼다.
 | 구성 | 결과 |
 |---|---|
 | Debug | `at()`의 범위 검사에 걸려 assertion 에러로 종료 |
-| Release | 범위 검사가 없어 픽셀이 엉뚱한 행에 들어감 → 영상이 대각선으로 밀려 찢어짐 |
+| Release | 범위 검사가 없어 픽셀이 엉뚱한 행에 들어감 |
 
 > 가로가 세로보다 짧은 영상이면 Release에서 버퍼 밖까지 쓰게 되어 프로그램이 죽을 수도 있다.
 > 실습 이미지는 전부 정사각형(512×512, 256×256)이라 생성자 순서가 틀려도 증상이 드러나지 않는다.
@@ -260,7 +260,3 @@ Debug에서는 아래 형태의 메시지가 뜬다.
 ```text
 OpenCV(4.14.0) ... error: (-215:Assertion failed) ... in function 'cv::Mat::at'
 ```
-
-> Release는 정의되지 않은 동작(undefined behavior)이다.
-> 바로 죽을 수도 있지만, 다른 변수가 조용히 망가진 채로 계속 실행될 수도 있다.
-> 그래서 Debug에서 잡히는 에러가 오히려 다행인 경우다.
