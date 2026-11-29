@@ -79,42 +79,53 @@ void write_ucmatrix(int size_x, int size_y, uchar** ucmatrix, char* filename)
 }
 
 int main(int argc, char* argv[])
+ // argc : 문자열의 갯수 + 인자 입력받을 준비
 {
-    int i, j;
-    cv::Mat cvImg;
-    cv::Size imgSize;
+    int i, j; 
+    cv::Mat cvImg;    // 화면 출력을 위한 객체 생성
+    cv::Size imgSize; // 가로와 세로 크기를 객체로 묶어 관리
     uchar** img;
 
-    if (argc != 4)
+    if (argc != 4)  // 인자가 4개보다 적을 경우 오류메세지 + 정상종료
     {
         printf("Exe imgData x_size y_size \n");
         exit(0);
     }
 
-    imgSize.width = atoi(argv[2]);
-    imgSize.height = atoi(argv[3]);
-    if (imgSize.width <= 0 || imgSize.height <= 0)
+    imgSize.width = atoi(argv[2]);   // argv[2] : 파일의 가로 길이
+    imgSize.height = atoi(argv[3]);  // argv[3] : 파일의 세로 길이
+    if (imgSize.width <= 0 || imgSize.height <= 0)  // 파일의 가로와 세로 길이가 0이하일 경우
     {
-        printf("Invalid width/height: %s, %s\n", argv[2], argv[3]);
+        printf("Invalid width/height: %s, %s\n", argv[2], argv[3]); // 오류메세지 + 정상종료
         exit(0);
     }
 
-    img = uc_alloc(imgSize.width, imgSize.height);
+    img = uc_alloc(imgSize.width, imgSize.height); 
+    // 가로x세로 크기의 2차원 배열을 생성하고 힙에 할당 + 0으로 초기화한 뒤 시작주소를 img에 저장
+    
     read_ucmatrix(imgSize.width, imgSize.height, img, argv[1]);
+    // argv[1]에 있는 .raw 파일을 열어 2차원 백지 배열 img에 데이터를 채워넣음
 
     cvImg = cv::Mat(imgSize.height, imgSize.width, CV_8UC1);
+    // OpenCV창에 띄우기 위해 8비트 CV_8UC1 cv::Mat 버퍼를 생성
 
-    for (i = 0; i < imgSize.height; i++)
-        for (j = 0; j < imgSize.width; j++)
-            cvImg.at<uchar>(i, j) = img[i][j];
+    for (i = 0; i < imgSize.height; i++)     // i는 행(세로) 인덱스
+        for (j = 0; j < imgSize.width; j++)  // j는 열(가로) 인덱스
+            
+            cvImg.at<uchar>(i, j) = img[i][j]; // 행렬의 기준은 무조건 (y,x) -> 바뀔 경우 출력 오
 
     cv::namedWindow(argv[1], cv::WINDOW_AUTOSIZE);
+    // argv[1]을 제목으로 가지는 GUI 창을 생성 + 이미지의 원본 크기에 맞춰 창을 고정
+    
     cv::imshow(argv[1], cvImg);
+    // 앞서 만든 창에 cvImg의 영상 데이터를 연결해 화면 출력을 예약 [아무것도 생성되지 않음]
 
     cv::waitKey(0);
-    cv::destroyAllWindows();
+    // 메세지 큐에 쌓여 있었던 요청을 꺼내 실행 + 데이터를 실제 모니터 픽셀로 랜더링
+    
+    cv::destroyAllWindows(); // 메모리 해제 + OpenCV 내부 테이블 초기화
 
-    getchar();
-    getchar();
-    return 0;
+    getchar(); getchar();// 사용자의 엔터 입력 2번을 기다림
+    
+    return 0; // 정상 종료
 }
