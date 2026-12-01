@@ -2,7 +2,7 @@
 
 > 기존 main.cpp에 수업에서 제공받은 `Negative()` 함수를 붙여 [`negative.cpp`](negative.cpp)를 만들었다.
 
-**동작** : RAW 영상을 읽어 픽셀마다 밝기를 뒤집고, 원본과 네거티브 영상을 창 두 개로 나란히 띄운다.
+**동작** : RAW 영상을 읽어 픽셀마다 밝기를 뒤집고 원본과 네거티브 영상을 창 두 개로 나란히 띄운다.
 
 **환경** : Visual Studio 2026 Community · OpenCV 4.14.0 · Debug / x64
 
