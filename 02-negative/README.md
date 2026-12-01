@@ -82,5 +82,43 @@ uc_alloc(img) ─► uc_alloc(result) ─► read_ucmatrix(img) ─► Negative(
 
 256×256, 512×512 두 크기의 RAW 영상으로 실행했다.
 두 크기 모두 원본 창과 Negative 창이 정상 출력됐다.
+캡처는 512×512 사물·풍경 영상 두 장으로 남겼다.
 
-![원본과 네거티브](./result/negative_boat.png)
+```text
+Exe fruits.512 512 512
+```
+
+![fruits 원본과 네거티브](./result/negative_fruits.png)
+
+```text
+Exe jet.512 512 512
+```
+
+![jet 원본과 네거티브](./result/negative_jet.png)
+
+## 막힌 점
+
+#### 1) 결과 배열 없이 `img`에 덮어쓰면 원본 창도 반전되고 Negative 창은 검게 나옴
+
+배열을 따로 두는 이유를 확인하려고 `Negative()` 호출만 바꿔서 실행했다.
+
+```cpp
+Negative(img, img);   // result 대신 img에 덮어쓰기
+```
+
+원본 창(`jet.512`)에 반전된 영상이 나왔고, Negative 창은 전부 검정이었다.
+
+![img에 덮어쓴 결과](./result/overwrite_img.png)
+
+**원인**
+
+`Negative(img, img)`는 `img`의 픽셀을 읽은 자리에 바로 `255 - 값`을 쓴다.
+원본 밝기가 사라져서 `img`로 채운 원본 창 `cvImg`에 반전 영상이 들어갔다.
+
+`result`는 할당만 하고 한 번도 값을 쓰지 않았다.
+`calloc`이 0으로 초기화한 상태 그대로라서 `result`로 채운 `cvResult`는 전부 밝기 0, 검정이 됐다.
+
+**해결**
+
+결과를 담을 `result` 배열을 원본과 같은 크기로 따로 할당하고 `Negative(img, result)`로 호출한다.
+`img`는 읽기만 하고 `result`에만 쓰기 때문에 두 창에 원본과 네거티브가 각각 나온다.
