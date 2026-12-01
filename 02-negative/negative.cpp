@@ -30,19 +30,6 @@ uchar** uc_alloc(int size_x, int size_y) // size_x [가로/열]  size_y [세로/
     return m; // 힙 메모리의 시작주소를 main 함수에 넘겨줌
 }
 
-void uc_free(int size_y, uchar** m)
-// uc_alloc의 역순으로 해제한다. 행 블록을 먼저 풀고 마지막에 포인터 배열을 푼다.
-// 포인터 배열을 먼저 풀면 m[i]에 접근할 수 없어 행 블록이 누수된다.
-{
-    int i;
-
-    if (m == NULL) return; // 할당 안 된 배열이 들어와도 안전하게 무시
-
-    for (i = 0; i < size_y; i++)
-        free(m[i]);
-    free(m);
-}
-
 void read_ucmatrix(int size_x, int size_y, uchar** ucmatrix, char* filename)
 // 2차원 배열 공간에 디스크에 저장된 원본 파일을 열어 픽셀 값을 하나씩 배열에 채워넣는 과정
 {
@@ -171,10 +158,6 @@ int main(int argc, char* argv[])
     // 키 입력까지 무한 대기하면서 쌓인 창 이벤트를 처리 -> 이때 화면에 실제로 그려짐
 
     cv::destroyAllWindows(); // 열린 창을 모두 닫음 (cv::Mat 영상 메모리는 해제하지 않음)
-
-    // calloc으로 잡은 배열은 직접 해제해야 한다. 템플릿에는 이 부분이 없었다.
-    uc_free(imgSize.height, img);
-    uc_free(imgSize.height, result);
 
     getchar(); getchar(); // 사용자의 엔터 입력 2번을 기다림
 
