@@ -16,9 +16,9 @@ uchar** uc_alloc(int size_x, int size_y) // size_x [가로/열]  size_y [세로/
         exit(0); // 오류메세지 출력 + 프로그램 정상종료
     }
 
-    for (i = 0; i < size_y; i++) // C언어의 동적 할당은 1차원 배열만 생성할 수 있음 [2차원 = 1차원 내부에 1차원 배 생성]
+    for (i = 0; i < size_y; i++) // C언어의 동적 할당은 1차원 배열만 생성할 수 있음 [2차원 = 1차원 내부에 1차원 배열 생성]
         if ((m[i] = (uchar*)calloc(size_x, sizeof(uchar))) == NULL)
-            // 세로 행 개수만큼 포인터 공간 할당 + 0으로 초기화해 할당 성공 여부를 검사 [calloc : 할당 + 0으로 초기화]
+            // i행의 픽셀 공간을 가로 열 개수(size_x)만큼 할당 + 0으로 초기화해 할당 성공 여부를 검사
         {
             printf("uc_alloc error 2\n");
             exit(0); // 오류메세지 출력 + 프로그램 정상종료
@@ -31,7 +31,7 @@ void read_ucmatrix(int size_x, int size_y, uchar** ucmatrix, char* filename)
  // 2차원 배열 공간에 디스크에 저장된 원본 파일을 열어 픽셀 값을 하나씩 배열에 채워넣는 과정
 {
     int i;
-    FILE* f; // 운영체제에 의해 열린 파일의 상태를 점검
+    FILE* f; // fopen_s가 연 파일 스트림을 가리킨다. 이후 fread/fclose는 이 포인터로 파일을 다룬다.
 
     if ((fopen_s(&f, filename, "rb")) != 0)
         // 파일을 "rb"로 열고 스트림 주소를 f에 저장한 뒤 성공 여부 판단해 반환 [성공시 0 / 실패시 에러코드]
@@ -44,7 +44,7 @@ void read_ucmatrix(int size_x, int size_y, uchar** ucmatrix, char* filename)
         if (fread(ucmatrix[i], sizeof(uchar), size_x, f) != (size_t)size_x)
             // f 위치에서 sizeof(uchar) 크기의 원소를 size_x개 만큼 읽어 ucmatrix[i]에 저장하고 실제와 갯수 일치 판별
         {
-            // 사용자의 요청 원소 수 != 실제로 찍힌 원소 수
+            // 요청한 원소 수 != 실제로 읽은 원소 수
             printf("Data Read Error!\n"); 
             fclose(f);
             exit(0); // 오류 메세지 출력 -> 열어둔 파일 닫기 + 정상 종료
@@ -54,10 +54,10 @@ void read_ucmatrix(int size_x, int size_y, uchar** ucmatrix, char* filename)
 }
 
 void write_ucmatrix(int size_x, int size_y, uchar** ucmatrix, char* filename)
- // 2차원 배열에 이미 데이터가 가득차 있고 픽셀 값을 꺼내 결과 파일로 내보내 저
+ // 2차원 배열에 이미 데이터가 가득차 있고 픽셀 값을 꺼내 결과 파일로 내보내 저장
 {
     int i;
-    FILE* f; // 운영체제에 의해 열린 파일의 상태를 점검
+    FILE* f; // fopen_s가 연 파일 스트림을 가리킨다.
 
     if ((fopen_s(&f, filename, "wb")) != 0)
         // 파일을 "wb"로 열고 스트림 주소를 f에 저장한 뒤 성공 여부 판단해 반환 [성공시 0 / 실패시 에러코드]
@@ -68,7 +68,7 @@ void write_ucmatrix(int size_x, int size_y, uchar** ucmatrix, char* filename)
 
     for (i = 0; i < size_y; i++)
         if (fwrite(ucmatrix[i], sizeof(uchar), size_x, f) != (size_t)size_x)
-             // f 위치에서 sizeof(uchar) 크기의 원소를 size_x개 만큼 쓰고 ucmatrix[i]에 저장하고 실제와 갯수 일치 판별
+             // ucmatrix[i]의 원소 size_x개를 f에 쓰고, 실제로 쓴 개수와 일치하는지 판별
         {
             printf("Data Write Error!\n");
             fclose(f);
@@ -86,7 +86,7 @@ int main(int argc, char* argv[])
     cv::Size imgSize; // 가로와 세로 크기를 객체로 묶어 관리
     uchar** img;
 
-    if (argc != 4)  // 인자가 4개보다 적을 경우 오류메세지 + 정상종료
+    if (argc != 4)  // 인자가 정확히 4개(실행파일, 파일명, 가로, 세로)가 아니면 오류메세지 + 정상종료
     {
         printf("Exe imgData x_size y_size \n");
         exit(0);
@@ -112,7 +112,7 @@ int main(int argc, char* argv[])
     for (i = 0; i < imgSize.height; i++)     // i는 행(세로) 인덱스
         for (j = 0; j < imgSize.width; j++)  // j는 열(가로) 인덱스
             
-            cvImg.at<uchar>(i, j) = img[i][j]; // 행렬의 기준은 무조건 (y,x) -> 바뀔 경우 출력 오
+            cvImg.at<uchar>(i, j) = img[i][j]; // 행렬의 기준은 무조건 (y,x) -> 바뀔 경우 출력 오류
 
     cv::namedWindow(argv[1], cv::WINDOW_AUTOSIZE);
     // argv[1]을 제목으로 가지는 GUI 창을 생성 + 이미지의 원본 크기에 맞춰 창을 고정
@@ -123,7 +123,7 @@ int main(int argc, char* argv[])
     cv::waitKey(0);
     // 메세지 큐에 쌓여 있었던 요청을 꺼내 실행 + 데이터를 실제 모니터 픽셀로 랜더링
     
-    cv::destroyAllWindows(); // 메모리 해제 + OpenCV 내부 테이블 초기화
+    cv::destroyAllWindows(); // 열린 창을 모두 닫음 (cv::Mat 영상 메모리는 해제하지 않음)
 
     getchar(); getchar();// 사용자의 엔터 입력 2번을 기다림
     
