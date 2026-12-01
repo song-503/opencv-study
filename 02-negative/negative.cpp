@@ -16,7 +16,7 @@ uchar** uc_alloc(int size_x, int size_y) // size_x [가로/열]  size_y [세로/
         // 세로 행 개수만큼 포인터 공간 할당 + 0으로 초기화해 할당 성공 여부를 검사 [calloc : 할당 + 0으로 초기화]
     {
         printf("uc_alloc error 1\n");
-        exit(0); // 오류메세지 출력 + 종료 (종료 코드 0 = 정상 종료로 기록됨)
+        exit(0); // 오류메세지 출력 + 정상 종료 
     }
 
     for (i = 0; i < size_y; i++) // C언어의 동적 할당은 1차원 배열만 생성할 수 있음 [2차원 = 1차원 내부에 1차원 배열 생성]
@@ -24,7 +24,7 @@ uchar** uc_alloc(int size_x, int size_y) // size_x [가로/열]  size_y [세로/
             // i행의 픽셀 공간을 가로 열 개수(size_x)만큼 할당 + 0으로 초기화해 할당 성공 여부를 검사
         {
             printf("uc_alloc error 2\n");
-            exit(0); // 오류메세지 출력 + 종료 (종료 코드 0 = 정상 종료로 기록됨)
+            exit(0); // 오류메세지 출력 + 정상 종료
         }
 
     return m; // 힙 메모리의 시작주소를 main 함수에 넘겨줌
@@ -81,15 +81,13 @@ void write_ucmatrix(int size_x, int size_y, uchar** ucmatrix, char* filename)
     fclose(f); // 모든 작업이 끝난 후에 파일 반납
 }
 
-// [교수님 제공 핵심 로직] 픽셀마다 255에서 원래 밝기를 빼서 밝기를 뒤집는다.
-// 0(검정) -> 255(흰색), 255 -> 0, 100 -> 155
-// 255 - (0~255)의 결과는 항상 0~255라서 uchar 범위를 벗어나지 않는다.
+// 네거티브 이미지 생성 : 255 - (원래 밝기) ->  0(검정) / 255(흰색)
 void Negative(uchar** img, uchar** Result) {
     int i, j;
 
     for (i = 0; i < ROW; i++)
         for (j = 0; j < COL; j++)
-            Result[i][j] = 255 - img[i][j];
+            Result[i][j] = 255 - img[i][j]; // 모든 픽셀에 대해 작업 반복
 }
 
 int main(int argc, char* argv[])
@@ -98,9 +96,11 @@ int main(int argc, char* argv[])
     int i, j;
     cv::Mat cvImg;     // 원본 영상 출력용
     cv::Mat cvResult;  // 네거티브 영상 출력용
+    
     cv::Size imgSize;  // 가로와 세로 크기를 객체로 묶어 관리
+    
     uchar** img;       // 원본 픽셀 배열
-    uchar** result;    // 네거티브 결과 픽셀 배열 (원본과 따로 둔다)
+    uchar** result;    // 네거티브 결과 픽셀 배열
 
     if (argc != 4)  // 인자가 정확히 4개(실행파일, 파일명, 가로, 세로)가 아니면 오류메세지 + 종료
     {
@@ -111,13 +111,13 @@ int main(int argc, char* argv[])
     imgSize.width = atoi(argv[2]);   // argv[2] : 파일의 가로 길이
     imgSize.height = atoi(argv[3]);  // argv[3] : 파일의 세로 길이
     if (imgSize.width <= 0 || imgSize.height <= 0)
-        // 가로/세로가 0 이하이거나 숫자가 아닌 경우 (atoi는 변환 실패 시 0을 반환)
+        // 가로나 세로가 0 이하이거나 숫자가 아닌 경우 (atoi는 변환 실패 시 0을 반환)
     {
         printf("Invalid width/height: %s, %s\n", argv[2], argv[3]); // 오류메세지 + 종료
         exit(0);
     }
 
-    // Negative()가 쓰는 전역 크기 설정. 검사를 통과한 값만 넣는다.
+    // Negative()가 사용하는 전역 크기 설정
     ROW = imgSize.height;
     COL = imgSize.width;
 
@@ -125,8 +125,7 @@ int main(int argc, char* argv[])
     // 가로x세로 크기의 2차원 배열을 생성하고 힙에 할당 + 0으로 초기화한 뒤 시작주소를 img에 저장
 
     result = uc_alloc(imgSize.width, imgSize.height);
-    // 결과를 담을 배열을 원본과 같은 크기로 따로 할당
-    // img에 바로 덮어쓰면 원본을 화면에 같이 띄울 수 없다.
+    // 결과를 담을 배열을 원본과 '같은 크기'로 따로 할당
 
     read_ucmatrix(imgSize.width, imgSize.height, img, argv[1]);
     // argv[1]에 있는 .raw 파일을 열어 2차원 백지 배열 img에 데이터를 채워넣음
@@ -145,14 +144,13 @@ int main(int argc, char* argv[])
             cvResult.at<uchar>(i, j) = result[i][j];
         }
 
-    // 창 이름이 같으면 같은 창에 덮어써지므로 원본과 결과의 이름을 다르게 준다.
+    // 각각의 창 이름을 다르게 설정 + 원본에 크기에 맞게 사이즈 조정
     cv::namedWindow(argv[1], cv::WINDOW_AUTOSIZE);
     cv::namedWindow("Negative", cv::WINDOW_AUTOSIZE);
-    // 각 이름으로 GUI 창을 생성 + 이미지의 원본 크기에 맞춰 창을 고정
 
     cv::imshow(argv[1], cvImg);
     cv::imshow("Negative", cvResult);
-    // 앞서 만든 창에 영상 데이터를 연결 (실제 그리기는 waitKey에서 일어남)
+    // 앞서 만든 창에 영상 데이터를 연결 + 작업 예약
 
     cv::waitKey(0);
     // 키 입력까지 무한 대기하면서 쌓인 창 이벤트를 처리 -> 이때 화면에 실제로 그려짐
