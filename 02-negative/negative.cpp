@@ -54,7 +54,7 @@ void read_ucmatrix(int size_x, int size_y, uchar** ucmatrix, char* filename)
 }
 
 void write_ucmatrix(int size_x, int size_y, uchar** ucmatrix, char* filename)
- // 2차원 배열에 이미 데이터가 가득차 있고 픽셀 값을 꺼내 결과 파일로 내보내 저
+ // 2차원 배열에 이미 데이터가 가득차 있고 픽셀 값을 꺼내 결과 파일로 내보내 저장
 {
     int i;
     FILE* f; // 운영체제에 의해 열린 파일의 상태를 점검
