@@ -112,7 +112,7 @@ int main(int argc, char* argv[])
     for (i = 0; i < imgSize.height; i++)     // i는 행(세로) 인덱스
         for (j = 0; j < imgSize.width; j++)  // j는 열(가로) 인덱스
             
-            cvImg.at<uchar>(i, j) = img[i][j]; // 행렬의 기준은 무조건 (y,x) -> 바뀔 경우 출력 오
+            cvImg.at<uchar>(i, j) = img[i][j]; // 행렬의 기준은 무조건 (y,x) -> 바뀔 경우 출력 오류
 
     cv::namedWindow(argv[1], cv::WINDOW_AUTOSIZE);
     // argv[1]을 제목으로 가지는 GUI 창을 생성 + 이미지의 원본 크기에 맞춰 창을 고정
