@@ -37,7 +37,7 @@ void Negative(uchar** img, uchar** Result) {
 
 | 바뀐 부분 | 이유 |
 |---|---|
-| 전역 `int ROW, COL` | `Negative()`가 반복 범위로 쓰는 값이다. 함수 인자로 크기를 받지 않아서 전역에 둔다 |
+| `int ROW, COL` | `Negative()`가 반복 범위로 쓰는 값이다. 함수 인자로 크기를 받지 않아서 전역에 둔다 |
 | `uchar** result` 추가 | `Negative()`의 결과를 담는 배열이다. 원본 `img`와 같은 크기로 따로 할당한다 |
 | `cv::Mat cvResult` 추가 | 네거티브 영상을 화면에 띄우기 위한 버퍼다 |
 | 창 이름 `argv[1]`, `"Negative"` | 창 이름이 같으면 한 창에 덮어써진다. 두 영상을 같이 보려고 이름을 나눈다 |
