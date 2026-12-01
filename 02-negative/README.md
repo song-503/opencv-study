@@ -39,7 +39,7 @@ void Negative(uchar** img, uchar** Result) {
 |---|---|
 | `int ROW, COL` | `Negative()`가 반복 범위로 쓰기에 전역변수로 두는 값이다 |
 | `uchar** result` 추가 | `Negative()`의 결과를 담는 배열이다. 원본 `img`와 같은 크기로 따로 할당한다 |
-| `cv::Mat cvResult` 추가 | `Negative()` 영상을 사용자 화면에 띄우기 위한 버퍼다 |
+| `cv::Mat cvResult` 추가 | `Negative()` 영상을 사용자 화면에 띄우기 위해 사용하는 버퍼다 |
 | `Window 창 이름` 분리 | 창 이름이 같으면 한 창에 덮어써지기에 두 영상을 같이 보려고 이름을 나눈다 |
 
 실행 흐름은 아래 순서다.
