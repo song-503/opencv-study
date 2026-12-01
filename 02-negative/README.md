@@ -1,6 +1,6 @@
 # 02. 네거티브 이미지
 
-> 01 템플릿에 수업에서 제공받은 `Negative()` 함수를 붙여 [`negative.cpp`](negative.cpp)를 만들었다.
+> 기존 main.cpp에 수업에서 제공받은 `Negative()` 함수를 붙여 [`negative.cpp`](negative.cpp)를 만들었다.
 
 **동작** : RAW 영상을 읽어 픽셀마다 밝기를 뒤집고, 원본과 네거티브 영상을 창 두 개로 나란히 띄운다.
 
