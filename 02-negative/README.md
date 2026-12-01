@@ -50,7 +50,7 @@ uc_alloc(img) ─► uc_alloc(result) ─► read_ucmatrix(img) ─► Negative(
 
 ## 3. 배열과 `cv::Mat`을 따로 두는 이유
 
-`cv::Mat`을 나누는 이유는 화면이다.
+`cv::Mat`을 나누는 이유는 화면 출력 때문임.
 창 두 개에 서로 다른 영상을 띄우려면 영상 데이터도 두 개가 있어야 한다.
 
 배열을 나누는 이유는 원본 보존이다.
