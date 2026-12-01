@@ -4,8 +4,6 @@
 
 typedef unsigned char uchar; // unsigned char 대신 uchar 사용 -> 별칭 부여 (alias)
 
-// Negative()가 교수님 코드 그대로 ROW, COL을 쓰기 때문에 전역으로 둔다.
-// 값은 main에서 명령 인수를 검사한 뒤 넣는다. Negative() 호출 전에 반드시 설정돼 있어야 한다.
 int ROW = 0; // 세로 = 행 개수 = imgSize.height
 int COL = 0; // 가로 = 열 개수 = imgSize.width
 
