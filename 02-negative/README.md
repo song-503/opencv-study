@@ -21,7 +21,7 @@ Exe imgData x_size y_size        예) Exe boat.512 512 512
 | 100 | 255 - 100 | 155 |
 | 255 (흰색) | 255 - 255 | 0 (검정) |
 
-입력과 결과값이 둘다 0~255 사이의 값이기에 `uchar`에 그대로 넣어도 범위를 벗어나지 않는다.
+입력값과 결과값이 둘다 0~255 사이의 값이기에 `uchar`에 그대로 넣어도 범위를 벗어나지 않는다.
 
 ```cpp
 void Negative(uchar** img, uchar** Result) {
