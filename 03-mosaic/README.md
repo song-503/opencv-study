@@ -74,7 +74,7 @@ void mosaic(uchar** img, uchar** out, int ROW, int COL, int Block) {
 첫 번째 루프로 합을 구해 평균을 내고 두 번째 루프로 같은 범위에 평균을 쓴다.
 
 `tmp`는 `int`로 선언한다.
-`uchar`로 더하면 합이 255를 넘는 순간 값이 넘치기 떄문임.
+`uchar`로 더하면 합이 255를 넘는 순간 값이 넘치기 때문임.
 
 수업 코드와 비교하면 인덱스 두 곳이 다르다.
 
@@ -84,10 +84,10 @@ void mosaic(uchar** img, uchar** out, int ROW, int COL, int Block) {
 |---|---|
 | `argv[4]` | 블록 크기를 실행 인수로 받는다. 인수 개수 검사도 `argc != 5`로 바뀐다 |
 | 나누어떨어짐 검사 | `mosaic()`에는 경계 검사가 없다. 가로·세로가 블록 크기로 나누어떨어지지 않으면 종료한다 |
-| `result`, `cvResult`, 창 2개 | 02 네거티브와 같은 구조다. 원본과 결과를 따로 두고 나란히 띄운다 |
+| `result`, `cvResult`, 창 2개 | 02 Negative와 같은 구조다. 원본과 결과를 따로 두고 나란히 띄운다 |
 
 `mosaic()`은 크기를 인자로 받는다.
-그래서 02 네거티브와 달리 전역 `ROW`, `COL`이 필요 없다.
+그래서 02 Negative와 달리 전역 `ROW`, `COL`이 필요 없다.
 
 ## 4. 인자 순서 `(ROW, COL)`
 
@@ -98,7 +98,8 @@ void mosaic(uchar** img, uchar** out, int ROW, int COL, int Block) {
 배열의 행은 256개뿐이라 `img[256]`부터는 할당되지 않은 메모리다.
 `j`는 0~255까지만 돌아서 오른쪽 절반은 처리되지 않는다.
 
-512×512처럼 정사각형이면 순서를 바꿔도 값이 같아서 결과가 정상으로 보인다.
+512×512처럼 정사각형이면 순서를 바꿔도 값이 같아서 결과가 정상으로 보이지만
+가로와 세로의 크키가 다른 직사각형이라면 고려가 필요하다.
 
 ## 결과
 
@@ -109,7 +110,7 @@ void mosaic(uchar** img, uchar** out, int ROW, int COL, int Block) {
 | ![원본](./result/original.png) | ![Block 2](./result/mosaic_2.png) | ![Block 4](./result/mosaic_4.png) | ![Block 8](./result/mosaic_8.png) |
 
 블록 크기가 커질수록 사각형 블록이 눈에 띄고 세부가 뭉개진다.
-Block 2는 원본과 차이가 작고, Block 8에서는 기체 글자를 읽을 수 없다.
+Block 2와 Block 4는 큰 차이가 없고 Block 8에서는 영상 내부 글자를 읽을 수 없다.
 
 ## 막힌 점
 
@@ -128,7 +129,7 @@ C:\Users\***\source\repos\TestViewer\x64\Debug\TestViewer.exe(프로세스 19816
 
 모자이크는 블록 크기를 `argv[4]`로 받아서 필요한 인수가 하나 늘었다.
 `main`은 `argc != 5`이면 사용법을 출력하고 `exit(0)`으로 종료한다.
-인수를 세 개만 넣으면 `argc`가 4라서 이 분기로 빠진다.
+인수를 세 개만 넣으면 `argc`가 4라서 오류메세지가 출력되고 종료된다.
 
 종료 코드가 0으로 찍혀 정상 종료처럼 보이는 것은 [01 막힌 점 1)](../01-main/README.md#막힌-점)과 같은 문제다.
 
