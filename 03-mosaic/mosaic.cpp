@@ -78,14 +78,10 @@ void write_ucmatrix(int size_x, int size_y, uchar** ucmatrix, char* filename)
     fclose(f); // 모든 작업이 끝난 후에 파일 반납
 }
 
-// 모자이크 : 영상을 Block x Block 블록으로 나누고, 블록 안 픽셀을 전부 그 블록의 평균 밝기로 채운다.
-// [수업 코드에서 인덱스 2곳 수정]
-//   합산 : img[i+y][i+x]  -> img[i+y][j+x]   (열 시작점은 j)
-//   쓰기 : out[i+x][j+x]  -> out[i+y][j+x]   (행 오프셋은 y)
-// 경계 검사가 없으므로 ROW, COL이 Block으로 나누어떨어져야 한다. (main에서 검사)
+// Mosaic : 영상을 Block x Block 블록으로 나누고 블록 안 픽셀을 전부 그 블록의 평균 밝기로 채운다.
 void mosaic(uchar** img, uchar** out, int ROW, int COL, int Block) {
     int i, j, x, y;
-    int tmp, count; // tmp : 블록 픽셀 합 (uchar로 더하면 255에서 넘치므로 int)
+    int tmp, count; // tmp : 블록 픽셀 합 
 
     for (i = 0; i < ROW; i += Block) {          // i : 블록의 시작 행 (Block 단위로 점프)
         for (j = 0; j < COL; j += Block) {      // j : 블록의 시작 열 (Block 단위로 점프)
@@ -99,10 +95,9 @@ void mosaic(uchar** img, uchar** out, int ROW, int COL, int Block) {
                     count++;
                 }
             }
-            tmp /= count; // 평균 밝기 (0~255 범위 유지)
+            tmp /= count; // 평균 밝기 구하기
 
             // 2단계 : 같은 블록 범위를 평균값으로 채운다.
-            // 평균은 블록을 다 더한 뒤에야 나오므로 읽기와 쓰기를 따로 돈다.
             for (y = 0; y < Block; y++) {
                 for (x = 0; x < Block; x++) {
                     out[i + y][j + x] = tmp;

@@ -4,6 +4,9 @@
 
 typedef unsigned char uchar; // unsigned char 대신 uchar 사용 -> 별칭 부여 (alias)
 
+int ROW = 0; // 세로 = 행 개수 = imgSize.height
+int COL = 0; // 가로 = 열 개수 = imgSize.width
+
 uchar** uc_alloc(int size_x, int size_y) // size_x [가로/열]  size_y [세로/행]
 {
     uchar** m; // m은 포인터 배열의 첫번째 주소를 가리킴
@@ -13,7 +16,7 @@ uchar** uc_alloc(int size_x, int size_y) // size_x [가로/열]  size_y [세로/
         // 세로 행 개수만큼 포인터 공간 할당 + 0으로 초기화해 할당 성공 여부를 검사 [calloc : 할당 + 0으로 초기화]
     {
         printf("uc_alloc error 1\n");
-        exit(0); // 오류메세지 출력 + 정상 종료
+        exit(0); // 오류메세지 출력 + 정상 종료 
     }
 
     for (i = 0; i < size_y; i++) // C언어의 동적 할당은 1차원 배열만 생성할 수 있음 [2차원 = 1차원 내부에 1차원 배열 생성]
@@ -78,74 +81,45 @@ void write_ucmatrix(int size_x, int size_y, uchar** ucmatrix, char* filename)
     fclose(f); // 모든 작업이 끝난 후에 파일 반납
 }
 
-// Mosaic : 영상을 Block x Block 블록으로 나누고 블록 안 픽셀을 전부 그 블록의 평균 밝기로 채운다.
-void mosaic(uchar** img, uchar** out, int ROW, int COL, int Block) {
-    int i, j, x, y;
-    int tmp, count; // tmp : 블록 픽셀 합 
+// 네거티브 이미지 생성 : 255 - (원래 밝기) ->  0(검정) / 255(흰색)
+void Negative(uchar** img, uchar** Result) {
+    int i, j;
 
-    for (i = 0; i < ROW; i += Block) {          // i : 블록의 시작 행 (Block 단위로 점프)
-        for (j = 0; j < COL; j += Block) {      // j : 블록의 시작 열 (Block 단위로 점프)
-
-            // 1단계 : 블록 안 픽셀을 모두 더해 평균을 구한다.
-            tmp = 0;
-            count = 0;
-            for (y = 0; y < Block; y++) {       // y : 블록 안 행 위치 (0 ~ Block-1)
-                for (x = 0; x < Block; x++) {   // x : 블록 안 열 위치 (0 ~ Block-1)
-                    tmp += img[i + y][j + x];   // 실제 좌표 = 블록 시작점 + 블록 안 위치
-                    count++;
-                }
-            }
-            tmp /= count; // 평균 밝기 구하기
-
-            // 2단계 : 같은 블록 범위를 평균값으로 채운다.
-            for (y = 0; y < Block; y++) {
-                for (x = 0; x < Block; x++) {
-                    out[i + y][j + x] = tmp;
-                }
-            }
-        }
-    }
+    for (i = 0; i < ROW; i++)
+        for (j = 0; j < COL; j++)
+            Result[i][j] = 255 - img[i][j]; // 모든 픽셀에 대해 작업 반복
 }
 
 int main(int argc, char* argv[])
 // argc : 명령 인수 개수 (실행 파일 이름 포함), argv : 각 인수 문자열
-// 실행 인수 : 파일명 가로 세로 블록크기   예) boat.512 512 512 16
 {
     int i, j;
-    int block;           // 모자이크 블록 한 변의 픽셀 수
+    cv::Mat cvImg;     // 원본 영상 출력용
+    cv::Mat cvResult;  // 네거티브 영상 출력용
+    
+    cv::Size imgSize;  // 가로와 세로 크기를 객체로 묶어 관리
+    
+    uchar** img;       // 원본 픽셀 배열
+    uchar** result;    // 네거티브 결과 픽셀 배열
 
-    cv::Mat cvImg;       // 원본 영상 출력용
-    cv::Mat cvResult;    // 모자이크 영상 출력용
-
-    cv::Size imgSize;    // 가로와 세로 크기를 객체로 묶어 관리
-
-    uchar** img;         // 원본 픽셀 배열
-    uchar** result;      // 모자이크 결과 픽셀 배열
-
-    if (argc != 5)  // 인자가 정확히 5개(실행파일, 파일명, 가로, 세로, 블록크기)가 아니면 오류메세지 + 종료
+    if (argc != 4)  // 인자가 정확히 4개(실행파일, 파일명, 가로, 세로)가 아니면 오류메세지 + 종료
     {
-        printf("Exe imgData x_size y_size block_size \n");
+        printf("Exe imgData x_size y_size \n");
         exit(0);
     }
 
     imgSize.width = atoi(argv[2]);   // argv[2] : 파일의 가로 길이
     imgSize.height = atoi(argv[3]);  // argv[3] : 파일의 세로 길이
-    block = atoi(argv[4]);           // argv[4] : 블록 한 변의 크기
-
-    if (imgSize.width <= 0 || imgSize.height <= 0 || block <= 0)
-        // 가로, 세로, 블록 크기 중 하나라도 0 이하이거나 숫자가 아닌 경우 (atoi는 변환 실패 시 0을 반환)
+    if (imgSize.width <= 0 || imgSize.height <= 0)
+        // 가로나 세로가 0 이하이거나 숫자가 아닌 경우 (atoi는 변환 실패 시 0을 반환)
     {
-        printf("Invalid width/height/block: %s, %s, %s\n", argv[2], argv[3], argv[4]);
+        printf("Invalid width/height: %s, %s\n", argv[2], argv[3]); // 오류메세지 + 종료
         exit(0);
     }
 
-    if (imgSize.width % block != 0 || imgSize.height % block != 0)
-        // mosaic()은 경계 검사가 없어서, 나누어떨어지지 않으면 마지막 블록이 배열 밖에 접근한다.
-    {
-        printf("block_size must divide width and height: %d x %d, block %d\n",
-            imgSize.width, imgSize.height, block);
-        exit(0);
-    }
+    // Negative()가 사용하는 전역 크기 설정
+    ROW = imgSize.height;
+    COL = imgSize.width;
 
     img = uc_alloc(imgSize.width, imgSize.height);
     // 가로x세로 크기의 2차원 배열을 생성하고 힙에 할당 + 0으로 초기화한 뒤 시작주소를 img에 저장
@@ -156,8 +130,8 @@ int main(int argc, char* argv[])
     read_ucmatrix(imgSize.width, imgSize.height, img, argv[1]);
     // argv[1]에 있는 .raw 파일을 열어 2차원 백지 배열 img에 데이터를 채워넣음
 
-    mosaic(img, result, imgSize.height, imgSize.width, block);
-    // 인자 순서는 (ROW, COL) = (세로, 가로). width를 먼저 넣으면 직사각형 영상에서 배열 밖 접근이 생긴다.
+    Negative(img, result);
+    // img의 각 픽셀을 255 - 값으로 바꿔 result에 저장 (img는 그대로 유지)
 
     cvImg = cv::Mat(imgSize.height, imgSize.width, CV_8UC1);
     cvResult = cv::Mat(imgSize.height, imgSize.width, CV_8UC1);
@@ -170,13 +144,13 @@ int main(int argc, char* argv[])
             cvResult.at<uchar>(i, j) = result[i][j];
         }
 
-    // 창 이름이 같으면 같은 창에 덮어써지므로 원본과 결과의 이름을 다르게 준다.
+    // 각각의 창 이름을 다르게 설정 + 원본에 크기에 맞게 사이즈 조정
     cv::namedWindow(argv[1], cv::WINDOW_AUTOSIZE);
-    cv::namedWindow("Mosaic", cv::WINDOW_AUTOSIZE);
+    cv::namedWindow("Negative", cv::WINDOW_AUTOSIZE);
 
     cv::imshow(argv[1], cvImg);
-    cv::imshow("Mosaic", cvResult);
-    // 앞서 만든 창에 영상 데이터를 연결 (실제 그리기는 waitKey에서 일어남)
+    cv::imshow("Negative", cvResult);
+    // 앞서 만든 창에 영상 데이터를 연결 + 작업 예약
 
     cv::waitKey(0);
     // 키 입력까지 무한 대기하면서 쌓인 창 이벤트를 처리 -> 이때 화면에 실제로 그려짐
